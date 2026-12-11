@@ -46,3 +46,19 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# temp / scratch
+tmp/
+
+# server-specific config (contains real credentials)
+.htaccess
+
+# utility script containing the admin password
+generate.js
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
