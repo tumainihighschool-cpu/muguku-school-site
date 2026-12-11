@@ -1,12 +1,15 @@
 name: Deploy to DirectAdmin
 
-# Deploys on every push to main. Can also be triggered manually
-# from the Actions tab ("Run workflow" button).
+# SSH-based deployment. Port 22 is currently NOT reachable on
+# da25.host-ww.net, so this workflow is manual-trigger only.
+# Once HOSTAFRICA confirms/enables SSH (or gives you the correct port),
+# update the PORT secret and re-enable the push trigger below.
+# Until then, push-triggered deployment uses deploy-ftp.yml instead.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
 
 jobs:
   deploy:
