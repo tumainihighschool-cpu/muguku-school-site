@@ -62,3 +62,12 @@ generate.js
 *.swp
 *.swo
 *~
+
+
+
+node_modules/
+.next/
+.env*
+database/
+public/uploads/
+tmp/

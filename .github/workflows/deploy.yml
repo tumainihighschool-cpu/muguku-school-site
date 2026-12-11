@@ -1,0 +1,66 @@
+name: Deploy to DirectAdmin
+
+# Deploys on every push to main. Can also be triggered manually
+# from the Actions tab ("Run workflow" button).
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Sync source files to the server.
+      # NOTE: when going live, switch the paths below from
+      #   /home/mugukutu/domains/staging.mugukutumainischool.com/public_html/
+      # to your production path, e.g.
+      #   /home/mugukutu/domains/mugukutumainischool.com/public_html/
+      # (in BOTH this step and the build step below).
+      - name: Deploy files via rsync over SSH
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          # --delete removes server files that no longer exist in the repo.
+          # node_modules and .next are excluded so the server's installed
+          # dependencies and current build are never wiped before the new
+          # build finishes. .htaccess is excluded so the server's Passenger
+          # config is never overwritten.
+          switches: >-
+            -avzr --delete
+            --exclude='.git*'
+            --exclude='.github/'
+            --exclude='.env*'
+            --exclude='node_modules'
+            --exclude='.next'
+            --exclude='.htaccess'
+            --exclude='generate.js'
+            --exclude='tmp/'
+            --exclude='database/'
+          path: ./
+          remote_path: /home/mugukutu/domains/staging.mugukutumainischool.com/public_html/
+          remote_host: ${{ secrets.HOST }}
+          remote_port: ${{ secrets.PORT }}
+          remote_user: ${{ secrets.USERNAME }}
+          remote_key: ${{ secrets.SSH_KEY }}
+
+      # Install dependencies and build on the server using the Node 20
+      # runtime provided by the HOSTAFRICA Node.js selector (nodevenv),
+      # then Passenger picks up the fresh .next build automatically.
+      - name: Install dependencies and build on server
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.HOST }}
+          port: ${{ secrets.PORT }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd /home/mugukutu/domains/staging.mugukutumainischool.com/public_html
+            export PATH=/home/mugukutu/nodevenv/domains/staging.mugukutumainischool.com/public_html/20/bin:$PATH
+            echo "Using node: $(node -v) / npm: $(npm -v)"
+            npm install --no-audit --no-fund
+            npm run build
